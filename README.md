@@ -1,7 +1,7 @@
 # Service Architect for VS Code
 
-Release 0.1.32 bundles Designer 0.1.29 with compact WHEN/ERROR labels
-and optional hidden error paths. Display toggles rearrange the visible graph. The managed
+Release 0.1.33 bundles Designer 0.1.30 with pipeline entries kept at the top-left
+when folding components or hiding WHEN/ERROR branches. The managed
 CLI environment remains 0.1.27; externally configured CLIs are unchanged.
 
 ## Message brokers
@@ -182,7 +182,7 @@ in VS Code's Extension Development Host.
 `service_architect_vue3/embedded`; use `sa-python-dsl/scripts/sync_ide_assets.py`
 after building a new immutable UI version. Run it with `--check` before packaging to
 verify that both IDE plugins contain that exact build. If the viewer is built in a
-separate release checkout, pass `--source-dir /path/to/public/mcp-ui/0.1.29` to both
+separate release checkout, pass `--source-dir /path/to/public/mcp-ui/0.1.30` to both
 sync and check. Do not edit the bundles directly.
 
 ## SubStream calls from code (Go)
