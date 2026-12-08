@@ -1,8 +1,8 @@
 # Service Architect for VS Code
 
-Release 0.1.37 bundles Designer 0.1.34 with larger pipeline clearances
+Release 0.1.38 bundles Designer 0.1.34 with larger pipeline clearances
 and separate routes instead of shared corridors. The managed
-CLI environment remains 0.1.27; externally configured CLIs are unchanged.
+CLI environment remains 0.1.28; externally configured CLIs are unchanged.
 
 ## Message brokers
 
@@ -172,7 +172,7 @@ generation uploads the model only when explicitly requested.
 ## Develop
 
 Run `make docker-build` to validate and package the extension in Docker. The
-installable file is `dist/service-architect-vscode-0.1.37.vsix`. The build copies
+installable file is `dist/service-architect-vscode-0.1.38.vsix`. The build copies
 the project into the image; it does not mount source directories. Set
 `DEPENDENCY_DOCKER_REGISTRY` and `NPM_CONFIG_REGISTRY` for mirrored base images
 and npm packages. For interactive development, run `npm run check` and press F5
@@ -193,6 +193,18 @@ Python model and saved Go sources, including
 makers, helpers and interface calls. Purple dashed links show possible calls;
 select a link to inspect its source chain. Shared functions can link multiple
 business nodes; calls without a business ancestor are omitted.
+
+A model function runs as the instance its own maker builds, so the SubStreams
+injected there decide what it can reach: implementations shared through a Go
+type alias, run through an embedded type, or instantiated from a generic are
+attributed per model function. A maker's own calls and the handles it captures
+are both followed; each link reports `precision`, `instance` for an injection
+seen in that maker and `possible` where only the shared Go type could be
+resolved, and `gaps` explains the latter per function. A call the instance
+cannot receive is refuted instead of drawn, but only when the whole injection
+was followed: a maker that passes a capability holding the SubStream, rather
+than the SubStream itself, refutes nothing and stays `possible`. Refuted calls
+stay in `excluded` as evidence.
 
 Save files first. Edits do not invalidate or rebuild the overlay: it stays until
 Refresh or explicit hiding. No code/configuration watchers are registered for
