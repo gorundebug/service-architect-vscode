@@ -1,8 +1,8 @@
 # Service Architect for VS Code
 
-Release 0.1.38 bundles Designer 0.1.34 with larger pipeline clearances
+Release 0.1.39 bundles Designer 0.1.34 with larger pipeline clearances
 and separate routes instead of shared corridors. The managed
-CLI environment remains 0.1.28; externally configured CLIs are unchanged.
+CLI environment remains 0.1.29; externally configured CLIs are unchanged.
 
 ## Message brokers
 
@@ -172,7 +172,7 @@ generation uploads the model only when explicitly requested.
 ## Develop
 
 Run `make docker-build` to validate and package the extension in Docker. The
-installable file is `dist/service-architect-vscode-0.1.38.vsix`. The build copies
+installable file is `dist/service-architect-vscode-0.1.39.vsix`. The build copies
 the project into the image; it does not mount source directories. Set
 `DEPENDENCY_DOCKER_REGISTRY` and `NPM_CONFIG_REGISTRY` for mirrored base images
 and npm packages. For interactive development, run `npm run check` and press F5
