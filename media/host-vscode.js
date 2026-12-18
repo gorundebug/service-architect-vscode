@@ -10,6 +10,9 @@
         !message.snapshot || typeof message.snapshot !== 'object') return;
     window.__SERVICE_ARCHITECT_SNAPSHOT__ = message.snapshot;
     window.dispatchEvent(new CustomEvent('service-architect:snapshot', { detail: message.snapshot }));
+    if (message.calls?.revision === message.snapshot.revision) {
+      window.dispatchEvent(new CustomEvent('service-architect:code-calls', { detail: message.calls }));
+    }
   });
   window.addEventListener('service-architect:selection', event => {
     vscode.postMessage({ type: 'navigate', selection: event.detail });

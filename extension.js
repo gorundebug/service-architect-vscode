@@ -6,7 +6,7 @@ const { execFile } = require('node:child_process');
 const { parseCliOutput, resolveProjectFile, navigationArgs } = require('./host');
 const { ensureCli } = require('./cli-environment');
 const { openImplementation } = require('./implementation-navigation');
-const { attachSubstreamCalls } = require('./substream-calls');
+const { analyzeSubstreamCalls } = require('./substream-calls');
 const { goToolchainEnvironment } = require('./go-toolchain');
 const { attachReverseNavigation } = require('./reverse-navigation');
 const reverseViews = new Set();
@@ -118,27 +118,28 @@ async function openGraph(context, resource) {
   let revision = '';
   let currentSnapshot;
   const reverse = attachReverseNavigation(vscode, project, panel, () => currentSnapshot);
-  const calls = attachSubstreamCalls(vscode, project, panel, () => currentSnapshot, runCli, command);
   reverseViews.add(reverse);
   const refresh = async (analyzeCalls = false) => {
-    calls.invalidate();
     const current = ++generation;
+    revision = '';
+    const progress = vscode.window.setStatusBarMessage(analyzeCalls
+      ? "Service Architect: Refreshing graph and analyzing saved Go sources…"
+      : "Service Architect: Refreshing graph…");
     try {
       const result = await runCli(command, ['ide-snapshot', '--project', project], project);
       if (result.status !== 'success' || !result.snapshot) throw new Error(result.message || 'Cannot export Python graph');
-      if (alive && current === generation) {
-        revision = result.snapshot.revision;
-        currentSnapshot = result.snapshot;
-        panel.webview.postMessage({ type: 'service-architect:snapshot', snapshot: result.snapshot });
-        reverse.refresh();
-        if (analyzeCalls) void calls.run({revision}).catch(error => {
-          if (alive && current === generation) panel.webview.postMessage({
-            type:'service-architect:code-calls',revision,status:'failed',message:String(error),
-          });
-        });
-      }
+      if (!alive || current !== generation) return;
+      const calls = analyzeCalls
+        ? await analyzeSubstreamCalls(vscode, project, result.snapshot, runCli, command) : undefined;
+      if (!alive || current !== generation) return;
+      revision = result.snapshot.revision;
+      currentSnapshot = result.snapshot;
+      await panel.webview.postMessage({ type: 'service-architect:snapshot', snapshot: result.snapshot, calls });
+      if (alive && current === generation) reverse.refresh();
     } catch (error) {
       if (alive && current === generation) vscode.window.showErrorMessage(`Service Architect: ${error}`);
+    } finally {
+      progress.dispose();
     }
   };
   panel.webview.onDidReceiveMessage(async message => {
@@ -166,7 +167,6 @@ async function openGraph(context, resource) {
   panel.onDidDispose(() => {
     alive = false;
     reverse.dispose(); reverseViews.delete(reverse);
-    calls.dispose();
   });
   panel.webview.html = webviewHtml(panel, context.extensionUri);
 }

@@ -1,46 +1,38 @@
-const test=require('node:test');
-const assert=require('node:assert/strict');
-const {attachSubstreamCalls}=require('../substream-calls');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {analyzeSubstreamCalls} = require('../substream-calls');
 
-test('only Refresh invalidates analysis; no code or configuration listeners are installed',async()=>{
- const messages=[];let resolve;
- const snapshot={revision:'r1',generationOutputDirectory:'..'};
- const vscode={Uri:{file:p=>p},workspace:{isTrusted:true,textDocuments:[],workspaceFolders:[],
-  getConfiguration:()=>({get:()=>''}),getWorkspaceFolder:()=>({}),
-  onDidChangeTextDocument:()=>assert.fail("Unexpected document listener"),
-  onDidChangeConfiguration:()=>assert.fail("Unexpected configuration listener"),
-  createFileSystemWatcher:()=>assert.fail("Unexpected file watcher")}};
- const panel={webview:{postMessage:value=>messages.push(value)}};
- const cli=()=>new Promise(r=>{resolve=r});
- const view=attachSubstreamCalls(vscode,'/project/model',panel,()=>snapshot,cli,'sa-dsl');
- const selection={revision:'r1',service:'orders'};
- const first=view.run(selection);view.invalidate();resolve({status:'success',revision:'r1',links:[]});await first;
- assert.deepEqual(messages.map(m=>m.status),['running','cleared']);
- const second=view.run(selection);resolve({status:'success',revision:'r1',links:[{source:'a',target:'b'}]});await second;
- assert.equal(messages.at(-1).links.length,1);
- const third=view.run(selection);view.dispose();resolve({status:'success'});await third;
- assert.equal(messages.at(-1).status,'running');
+const snapshot = {revision: 'r1', generationOutputDirectory: '..'};
+function workspace(documents = []) {
+  return {Uri: {file: p => p}, workspace: {isTrusted: true, textDocuments: documents,
+    getConfiguration: () => ({get: () => ''}), getWorkspaceFolder: () => ({}),
+    onDidChangeTextDocument: () => assert.fail('Unexpected document listener'),
+    onDidChangeConfiguration: () => assert.fail('Unexpected configuration listener'),
+    createFileSystemWatcher: () => assert.fail('Unexpected file watcher')}};
+}
+
+test('refresh analyzes all services and returns one result for the supplied snapshot', async () => {
+  const result = {status: 'success', revision: 'r1', links: [{source: 'a', target: 'b'}]};
+  const actual = await analyzeSubstreamCalls(workspace(), '/project/model', snapshot, async (_, args) => {
+    assert.deepEqual(args, ['ide-substream-calls', '--project', '/project/model', '--revision', 'r1', '--output-dir', '..']);
+    return result;
+  }, 'sa-dsl');
+  assert.equal(actual, result);
 });
 
-test('unsaved files are not silently analyzed from older disk contents',async()=>{
- let executed=false;
- const disposable={dispose(){}};
- const vscode={Uri:{file:p=>p},workspace:{isTrusted:true,workspaceFolders:[],textDocuments:[{isDirty:true,uri:{scheme:'file'}}],
-  getConfiguration:()=>({get:()=>''}),getWorkspaceFolder:()=>({}),onDidChangeTextDocument:()=>disposable,onDidChangeConfiguration:()=>disposable}};
- const view=attachSubstreamCalls(vscode,'/project',{webview:{postMessage(){}}},()=>({revision:'r'}),()=>{executed=true},'sa-dsl');
- await assert.rejects(view.run({revision:'r',service:'orders'}),/Save source changes/);
- assert.equal(executed,false);view.dispose();
+test('unsaved source cannot silently be analyzed using older disk contents', async () => {
+  const actual = await analyzeSubstreamCalls(workspace([{isDirty: true, uri: {scheme: 'file'}}]),
+    '/project', snapshot, () => assert.fail('Unexpected CLI call'), 'sa-dsl');
+  assert.equal(actual.status, 'failed');
+  assert.match(actual.message, /Save source changes/);
 });
 
-test('refresh analyzes all services without a selected node',async()=>{
- const messages=[];let args;
- const disposable={dispose(){}};
- const vscode={Uri:{file:p=>p},workspace:{isTrusted:true,workspaceFolders:[],textDocuments:[],
-  getConfiguration:()=>({get:()=>''}),getWorkspaceFolder:()=>({}),onDidChangeTextDocument:()=>disposable,onDidChangeConfiguration:()=>disposable}};
- const view=attachSubstreamCalls(vscode,'/project',{webview:{postMessage:m=>messages.push(m)}},()=>snapshot,
-  async(_,values)=>{args=values;return {status:'success',revision:'r',links:[]};},'sa-dsl');
- const snapshot={revision:'r'};
- await view.run({revision:'r'});
- assert.equal(args.includes('--service'),false);
- assert.deepEqual(messages.map(m=>m.status),['running','success']);view.dispose();
+test('stale results are rejected and CLI failures are returned for the requested revision', async () => {
+  const analyze = invoke => analyzeSubstreamCalls(workspace(), '/project', snapshot, invoke, 'sa-dsl');
+  const stale = await analyze(async () => ({status: 'success', revision: 'r2', links: []}));
+  assert.equal(stale.status, 'failed');
+  assert.equal(stale.revision, 'r1');
+  const error = await analyze(async () => { throw new Error('timeout'); });
+  assert.equal(error.status, 'failed');
+  assert.match(error.message, /timeout/);
 });

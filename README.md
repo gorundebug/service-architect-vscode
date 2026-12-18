@@ -1,8 +1,8 @@
 # Service Architect for VS Code
 
-Release 0.1.39 bundles Designer 0.1.34 with larger pipeline clearances
-and separate routes instead of shared corridors. The managed
-CLI environment remains 0.1.29; externally configured CLIs are unchanged.
+Release 0.1.40 bundles Designer 0.1.35 and refreshes the model and possible
+calls together. The managed CLI environment is 0.1.30 and includes the
+architecture rule and task verification guidance.
 
 ## Message brokers
 
@@ -172,7 +172,7 @@ generation uploads the model only when explicitly requested.
 ## Develop
 
 Run `make docker-build` to validate and package the extension in Docker. The
-installable file is `dist/service-architect-vscode-0.1.39.vsix`. The build copies
+installable file is `dist/service-architect-vscode-0.1.40.vsix`. The build copies
 the project into the image; it does not mount source directories. Set
 `DEPENDENCY_DOCKER_REGISTRY` and `NPM_CONFIG_REGISTRY` for mirrored base images
 and npm packages. For interactive development, run `npm run check` and press F5
@@ -182,13 +182,14 @@ in VS Code's Extension Development Host.
 `service_architect_vue3/embedded`; use `sa-python-dsl/scripts/sync_ide_assets.py`
 after building a new immutable UI version. Run it with `--check` before packaging to
 verify that both IDE plugins contain that exact build. If the viewer is built in a
-separate release checkout, pass `--source-dir /path/to/public/mcp-ui/0.1.34` to both
+separate release checkout, pass `--source-dir /path/to/public/mcp-ui/0.1.35` to both
 sync and check. Do not edit the bundles directly.
 
 ## SubStream calls from code (Go)
 
-Only clicking **Refresh graph & calls** analyzes all Go services with SubStreams, after displaying
-the model. Opening the graph does not start call analysis. Analysis uses the
+Only clicking **Refresh graph & calls** analyzes all Go services with SubStreams.
+The previous graph stays visible while the model and calls are prepared in the background.
+The refreshed model and its call results are displayed together. Opening the graph does not start call analysis. Analysis uses the
 Python model and saved Go sources, including
 makers, helpers and interface calls. Purple dashed links show possible calls;
 select a link to inspect its source chain. Shared functions can link multiple
@@ -216,7 +217,7 @@ Dynamic/reflection-dependent calls may be unresolved, and static analysis may
 report several possible targets. Use **Hide code calls** to remove the overlay.
 
 Refresh now explains that it reloads the Python model and analyzes saved Go code.
-Call-analysis progress and errors remain visible above the graph on every sidebar tab.
+Refresh progress is shown in the VS Code status bar, and analysis errors remain visible above the graph on every sidebar tab.
 Errors include dependency diagnostics; analysis uses the project’s ordinary go.work/go.mod.
 Default Go template acronym spelling (for example DSP → Dsp) is recognized.
 
