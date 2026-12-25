@@ -1,8 +1,8 @@
 # Service Architect for VS Code
 
-Release 0.1.44 bundles Designer 0.1.38 with Process visual styles. The managed
-CLI environment is 0.1.34 and includes the updated architecture rules,
-connector and node selection guidance, and model validation.
+Release 0.1.45 bundles Designer 0.1.38 with Process visual styles. The managed
+CLI environment is 0.1.35 and includes the review queue, refreshed architecture
+rules, and canonical model validation.
 
 ## Message brokers
 
@@ -172,7 +172,7 @@ generation uploads the model only when explicitly requested.
 ## Develop
 
 Run `make docker-build` to validate and package the extension in Docker. The
-installable file is `dist/service-architect-vscode-0.1.44.vsix`. The build copies
+installable file is `dist/service-architect-vscode-0.1.45.vsix`. The build copies
 the project into the image; it does not mount source directories. Set
 `DEPENDENCY_DOCKER_REGISTRY` and `NPM_CONFIG_REGISTRY` for mirrored base images
 and npm packages. For interactive development, run `npm run check` and press F5
