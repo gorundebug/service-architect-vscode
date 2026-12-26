@@ -60,16 +60,16 @@ test('editor selections use a separate incoming channel and never navigate to so
   assert.deepEqual(messages,[]);
 });
 
-test('refresh delivers the snapshot and completed calls in one webview message', () => {
+test('refresh delivers only the snapshot to the webview', () => {
   const listeners = new Map(), events = [];
   const window = {addEventListener: (type, callback) => listeners.set(type, callback), dispatchEvent: event => events.push(event)};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'media', 'host-vscode.js'), 'utf8'), {
     window, CustomEvent: class {constructor(type, options) {this.type = type; this.detail = options.detail;}},
     acquireVsCodeApi: () => ({postMessage() {}}),
   });
-  const snapshot = {revision: 'r1'}, calls = {revision: 'r1', status: 'success', links: []};
-  listeners.get('message')({data: {type: 'service-architect:snapshot', snapshot, calls}});
+  const snapshot = {revision: 'r1'};
+  listeners.get('message')({data: {type: 'service-architect:snapshot', snapshot}});
   assert.deepEqual(events.map(event => [event.type, event.detail]), [
-    ['service-architect:snapshot', snapshot], ['service-architect:code-calls', calls],
+    ['service-architect:snapshot', snapshot],
   ]);
 });

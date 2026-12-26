@@ -182,43 +182,11 @@ in VS Code's Extension Development Host.
 `service_architect_vue3/embedded`; use `sa-python-dsl/scripts/sync_ide_assets.py`
 after building a new immutable UI version. Run it with `--check` before packaging to
 verify that both IDE plugins contain that exact build. If the viewer is built in a
-separate release checkout, pass `--source-dir /path/to/public/mcp-ui/0.1.40` to both
+separate release checkout, pass `--source-dir /path/to/public/mcp-ui/0.1.41` to both
 sync and check. Do not edit the bundles directly.
 
-## SubStream calls from code (Go)
+## SubStream calls
 
-Only clicking **Refresh graph & calls** analyzes all Go services with SubStreams.
-The previous graph stays visible while the model and calls are prepared in the background.
-The refreshed model and its call results are displayed together. Opening the graph does not start call analysis. Analysis uses the
-Python model and saved Go sources, including
-makers, helpers and interface calls. Purple dashed links show possible calls;
-select a link to inspect its source chain. Shared functions can link multiple
-business nodes; calls without a business ancestor are omitted.
-
-A model function runs as the instance its own maker builds, so the SubStreams
-injected there decide what it can reach: implementations shared through a Go
-type alias, run through an embedded type, or instantiated from a generic are
-attributed per model function. A maker's own calls and the handles it captures
-are both followed; each link reports `precision`, `instance` for an injection
-seen in that maker and `possible` where only the shared Go type could be
-resolved, and `gaps` explains the latter per function. A call the instance
-cannot receive is refuted instead of drawn, but only when the whole injection
-was followed: a maker that passes a capability holding the SubStream, rather
-than the SubStream itself, refutes nothing and stays `possible`. Refuted calls
-stay in `excluded` as evidence.
-
-Save files first. Edits do not invalidate or rebuild the overlay: it stays until
-Refresh or explicit hiding. No code/configuration watchers are registered for
-call analysis, and no model links are added. This
-first implementation requires Go 1.25+ selected in the IDE (or available on PATH) and a buildable Go
-workspace. The analyzer is compiled and cached on first use; Go may download
-its pinned analysis dependencies. Other languages are not supported yet.
-Dynamic/reflection-dependent calls may be unresolved, and static analysis may
-report several possible targets. Use **Hide code calls** to remove the overlay.
-
-Refresh now explains that it reloads the Python model and analyzes saved Go code.
-Refresh progress is shown in the VS Code status bar, and analysis errors remain visible above the graph on every sidebar tab.
-Errors include dependency diagnostics; analysis uses the project’s ordinary go.work/go.mod.
-Default Go template acronym spelling (for example DSP → Dsp) is recognized.
-
-SubStream call analysis uses the Go extension’s selected SDK (**Go: Choose Go Environment**) for the generated workspace, with `go.alternateTools.go` / `go.goroot` and the process PATH as fallbacks. This environment is passed only to analysis on **Refresh graph & calls**, without changing global settings or project files.
+The diagram draws SubStream calls only from the model: a stream or an endpoint lists
+the SubStreams its function calls in `calls`, and each entry becomes a teal dashed
+`calls` link. The code is not analyzed. **Refresh graph** reloads the Python model.
