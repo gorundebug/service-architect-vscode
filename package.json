@@ -2,8 +2,8 @@
   "name": "service-architect-vscode",
   "displayName": "Service Architect",
   "description": "Read-only Service Architect graph navigation for typed Python projects",
-  "version": "0.1.48",
-  "serviceArchitectCliVersion": "0.1.38",
+  "version": "0.1.49",
+  "serviceArchitectCliVersion": "0.1.39",
   "publisher": "gorundebug",
   "license": "MIT",
   "repository": {
