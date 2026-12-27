@@ -1,6 +1,6 @@
 # Service Architect for VS Code
 
-Release 0.1.54 bundles Designer 0.1.42 with Process visual styles. The managed
+Release 0.1.55 bundles Designer 0.1.43 with Process visual styles. The managed
 CLI environment is 0.1.44 and includes browser sign-in, the review queue, refreshed architecture
 rules, and canonical model validation.
 
