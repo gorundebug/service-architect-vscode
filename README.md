@@ -1,6 +1,6 @@
 # Service Architect for VS Code
 
-Release 0.1.60 bundles Designer 0.1.45 with CallGroup support across all six SDKs. The managed
+Release 0.1.60 bundles Designer 0.1.46 with CallGroup support across all six SDKs and compact graph display settings. The managed
 CLI environment is 0.1.49 and includes browser sign-in, the review queue, refreshed architecture
 rules, and canonical model validation.
 
